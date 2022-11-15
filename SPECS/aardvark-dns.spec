@@ -1,17 +1,25 @@
 # debuginfo doesn't work yet
 %global debug_package %{nil}
 
+%global aardvark_dns_version v1.1.0
+%global aardvark_dns_branch v1.1.0-rhel
+%global aardvark_dns_commit0 4847c54770c2de4a0f9873ff5d99cad8609a0baf
+%global aardvark_dns_shortcommit0 %(c=%{aardvark_dns_commit0}; echo ${c:0:7})
+
 Epoch: 2
 Name: aardvark-dns
 Version: 1.1.0
 License: ASL 2.0 and BSD and MIT
-Release: 4%{?dist}
+Release: 5%{?dist}
 ExclusiveArch: %{rust_arches}
 Summary: Authoritative DNS server for A/AAAA container records
 URL: https://github.com/containers/aardvark-dns
-Source0: %{url}/archive/v%{version}.tar.gz
-Source1: %{url}/releases/download/v%{version}/%{name}-v%{version}-vendor.tar.gz
-Patch0: https://patch-diff.githubusercontent.com/raw/containers/aardvark-dns/pull/201.patch
+%if 0%{?aardvark_dns_branch:1}
+Source0: https://github.com/containers/aardvark-dns/tarball/%{aardvark_dns_commit0}/%{aardvark_dns_branch}-%{aardvark_dns_shortcommit0}.tar.gz
+%else
+Source0: https://github.com/containers/aardvark-dns/archive/%{aardvark_dns_commit0}/aardvark-dns-%{aardvark_dns_version}-%{aardvark_dns_shortcommit0}.tar.gz
+%endif
+Source1: https://github.com/containers/aardvark-dns/releases/download/%{aardvark_dns_version}/aardvark-dns-%{aardvark_dns_version}-vendor.tar.gz
 BuildRequires: cargo
 BuildRequires: git-core
 BuildRequires: make
@@ -25,7 +33,12 @@ Forwards other request to configured resolvers.
 Read more about configuration in `src/backend/mod.rs`.
 
 %prep
-%autosetup -Sgit
+tar fx %{SOURCE0}
+%if 0%{?aardvark_dns_branch:1}
+pushd containers-aardvark-dns-%{aardvark_dns_shortcommit0}
+%else
+pushd aardvark-dns-%{aardvark_dns_commit0}
+%endif
 tar fx %{SOURCE1}
 mkdir -p .cargo
 
@@ -38,17 +51,39 @@ directory = "vendor"
 EOF
 
 %build
-%{__make} build
+%if 0%{?aardvark_dns_branch:1}
+pushd containers-aardvark-dns-%{aardvark_dns_shortcommit0}
+%else
+pushd aardvark-dns-%{aardvark_dns_commit0}
+%endif
+%__scm_setup_git -q
+%make_build build
+popd
 
 %install
+%if 0%{?aardvark_dns_branch:1}
+pushd containers-aardvark-dns-%{aardvark_dns_shortcommit0}
+%else
+pushd aardvark-dns-%{aardvark_dns_commit0}
+%endif
 %{__make} DESTDIR=%{buildroot} PREFIX=%{_prefix} install
+popd
 
 %files
-%license LICENSE
+%if 0%{?aardvark_dns_branch:1}
+%license containers-aardvark-dns-%{aardvark_dns_shortcommit0}/LICENSE
+%else
+%license aardvark-dns-%{aardvark_dns_commit0}/LICENSE
+%endif
 %dir %{_libexecdir}/podman
 %{_libexecdir}/podman/%{name}
 
 %changelog
+* Thu Oct 20 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.1.0-5
+- fix "Two aardvark-dns instances trying to use the same port
+  on the same interface"
+- Resolves: #2136306
+
 * Wed Aug 24 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.1.0-4
 - remove windows binaries and regenerate vendor tarball
 - Related: #2061316
