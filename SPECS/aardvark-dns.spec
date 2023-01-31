@@ -3,13 +3,12 @@
 
 Epoch: 2
 Name: aardvark-dns
-Version: 1.1.0
+Version: 1.4.0
 License: ASL 2.0 and BSD and MIT
-Release: 4%{?dist}
+Release: 1%{?dist}
 ExclusiveArch: %{rust_arches}
 Summary: Authoritative DNS server for A/AAAA container records
 URL: https://github.com/containers/aardvark-dns
-Patch0: https://patch-diff.githubusercontent.com/raw/containers/aardvark-dns/pull/201.patch
 Source0: %{url}/archive/v%{version}.tar.gz
 Source1: %{url}/releases/download/v%{version}/%{name}-v%{version}-vendor.tar.gz
 BuildRequires: cargo
@@ -48,6 +47,18 @@ EOF
 %{_libexecdir}/podman/%{name}
 
 %changelog
+* Thu Dec 08 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.4.0-1
+- update to https://github.com/containers/aardvark-dns/releases/tag/v1.4.0
+- Related: #2123641
+
+* Mon Nov 14 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.3.0-1
+- update to https://github.com/containers/aardvark-dns/releases/tag/v1.3.0
+- Related: #2123641
+
+* Wed Sep 28 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.2.0-1
+- update to https://github.com/containers/aardvark-dns/releases/tag/v1.2.0
+- Related: #2116481
+
 * Wed Aug 24 2022 Jindrich Novy <jnovy@redhat.com> - 2:1.1.0-4
 - remove windows binaries and regenerate vendor tarball
 - Related: #2061390
